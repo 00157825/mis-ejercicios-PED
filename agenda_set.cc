@@ -117,7 +117,8 @@ void MostrarAgenda(const std::set<Contacto>& agenda) {
 
 void BuscarContactoPorNombre(const std::set<Contacto>& agenda,
                              const std::string& nombre_buscar) {
-  auto iterador = std::find_if(
+  auto iterador = std::find_if( //busca por un campo que no es la clave (como buscar por nombre cuando la clave del map era el telefono). 
+    //Si it != contenedor.end(), lo encontró. auto it = std::find_if(inicio, fin, [&dato](const auto& item) { return condicion; });
       agenda.begin(), agenda.end(),
       [&nombre_buscar](const Contacto& contacto) {
         return contacto.nombre == nombre_buscar;

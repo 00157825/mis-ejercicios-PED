@@ -96,7 +96,7 @@ void MostrarAgenda(const std::map<std::string, Contacto>& agenda) {
   std::cout << "\n--- Directorio de Contactos (std::map) ---\n";
   int contador = 1;
 
-  std::for_each(
+  std::for_each( //recorre todo el contenedor
       agenda.begin(), agenda.end(),
       [&contador](const auto& entrada) {
         std::cout << contador++ << " - Nombre: " << entrada.second.nombre
