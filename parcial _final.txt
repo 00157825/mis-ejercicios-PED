@@ -1,0 +1,272 @@
+================================================================================
+          APUNTES DE SUPERVIVENCIA - PARCIAL FINAL PED-2026
+  Temas: Recursividad | Árboles Binarios (ABB) | Grafos | STL (map / set)
+================================================================================
+
+--------------------------------------------------------------------------------
+0. CHECKLIST DE ENTREGA (REPOSITORIO GITHUB)
+--------------------------------------------------------------------------------
+- Repositorio privado: tercer_parcial_ped (Colaborador: mjzaldana)
+- Estructura obligatoria:
+    tercer_parcial_ped/
+    ├── documentacion/
+    │   └── Examen.pdf    (Respuestas como TEXTO, diagramas como IMÁGENES legibles,
+    │                      fondo claro en Excalidraw, respetando el orden 1..4)
+    └── codigo/
+        └── codigo.cpp    (Todo el código pedido en un solo archivo compilable)
+
+- Compilar y probar en terminal (Mac/Linux):
+    g++ codigo/codigo.cpp -o programa && ./programa
+
+- Subir cambios a GitHub:
+    git add .
+    git commit -m "Entrega parcial final"
+    git push
+
+================================================================================
+1. RECURSIVIDAD
+================================================================================
+REGLAS CLAVE:
+- Toda función recursiva necesita:
+  1) CASO BASE: condición que frena las llamadas (evita Stack Overflow).
+  2) CASO RECURSIVO: llamada que avanza hacia el caso base y combina el retorno.
+- Orden de impresión (cout):
+  - cout ANTES de la llamada  -> Imprime de ida (al bajar en la pila).
+  - cout DESPUÉS de la llamada -> Imprime de vuelta (al subir/desenrollar pila).
+
+PLANTILLAS C++:
+
+// A. Desarmar un entero (ej. sumar dígitos)
+int sumarDigitos(int n) {
+    if (n < 10) return n;                    // Caso base
+    return (n % 10) + sumarDigitos(n / 10);  // Caso recursivo
+}
+
+// B. Arreglo con punteros (ej. contar múltiplos de k)
+int contarMultiplos(int* arr, int n, int k) {
+    if (n == 0) return 0;
+    if (*arr % k == 0) return 1 + contarMultiplos(arr + 1, n - 1, k);
+    return 0 + contarMultiplos(arr + 1, n - 1, k);
+}
+
+// C. Arreglo con índices (de izquierda a derecha, llamar con i = 0)
+int contarMultiplosIdx(int arr[], int n, int k, int i) {
+    if (i == n) return 0;
+    int suma = (arr[i] % k == 0) ? 1 : 0;
+    return suma + contarMultiplosIdx(arr, n, k, i + 1);
+}
+
+================================================================================
+2. ÁRBOLES BINARIOS DE BÚSQUEDA (ABB) - MANUAL (struct Nodo)
+================================================================================
+TEORÍA RÁPIDA:
+- Regla ABB: Izquierda < Raíz < Derecha (siempre bajar comparando desde la raíz).
+- Hoja: Nodo sin hijos (izq == nullptr && der == nullptr).
+- Profundidad de un nodo: Aristas desde la RAÍZ hasta ese nodo (Raíz = 0).
+- Altura del árbol: Camino más largo de aristas desde la RAÍZ hasta una HOJA
+  (Árbol vacío = -1 | Solo raíz = 0).
+- Complejidad: Balanceado = O(log n) | Desbalanceado (lista) = O(n).
+- Memoria: Puntero 'raiz' en Stack; nodos creados con 'new' en Heap.
+
+RECORRIDOS (Siempre Izquierda antes que Derecha):
+- PRE-ORDEN  (Raíz - Izq - Der): Raíz primero (clonar árbol).
+- IN-ORDEN   (Izq - Raíz - Der): Raíz en medio (imprime ORDENADO ascendente).
+- POST-ORDEN (Izq - Der - Raíz): Raíz al final (liberar memoria con delete).
+
+PLANTILLAS C++ (SIN CLASES):
+
+struct Nodo {
+    int dato;
+    Nodo* izq;
+    Nodo* der;
+};
+
+// Insertar (IMPORTANTE: pasar Nodo*& por referencia)
+void insertar(Nodo*& raiz, int valor) {
+    if (raiz == nullptr) {
+        raiz = new Nodo{valor, nullptr, nullptr};
+        return;
+    }
+    if (valor < raiz->dato) insertar(raiz->izq, valor);
+    else if (valor > raiz->dato) insertar(raiz->der, valor);
+}
+
+// Buscar valor en ABB
+bool buscar(Nodo* raiz, int valor) {
+    if (raiz == nullptr) return false;
+    if (raiz->dato == valor) return true;
+    if (valor < raiz->dato) return buscar(raiz->izq, valor);
+    return buscar(raiz->der, valor);
+}
+
+// Recorridos
+void preOrden(Nodo* raiz) {
+    if (raiz == nullptr) return;
+    std::cout << raiz->dato << " ";
+    preOrden(raiz->izq);
+    preOrden(raiz->der);
+}
+
+void inOrden(Nodo* raiz) {
+    if (raiz == nullptr) return;
+    inOrden(raiz->izq);
+    std::cout << raiz->dato << " ";
+    inOrden(raiz->der);
+}
+
+void postOrden(Nodo* raiz) {
+    if (raiz == nullptr) return;
+    postOrden(raiz->izq);
+    postOrden(raiz->der);
+    std::cout << raiz->dato << " ";
+}
+
+// Métricas y cálculos en árbol
+int contarNodos(Nodo* raiz) {
+    if (raiz == nullptr) return 0;
+    return 1 + contarNodos(raiz->izq) + contarNodos(raiz->der);
+}
+
+int contarHojas(Nodo* raiz) {
+    if (raiz == nullptr) return 0;
+    if (raiz->izq == nullptr && raiz->der == nullptr) return 1;
+    return contarHojas(raiz->izq) + contarHojas(raiz->der);
+}
+
+int altura(Nodo* raiz) {
+    if (raiz == nullptr) return -1;
+    int izq = altura(raiz->izq);
+    int der = altura(raiz->der);
+    return (izq > der) ? (1 + izq) : (1 + der);
+}
+
+// Liberar memoria (Post-orden)
+void liberarArbol(Nodo*& raiz) {
+    if (raiz == nullptr) return;
+    liberarArbol(raiz->izq);
+    liberarArbol(raiz->der);
+    delete raiz;
+    raiz = nullptr;
+}
+
+================================================================================
+3. CONTENEDORES STL BALANCEADOS: std::set vs std::map (Árboles Rojo-Negro)
+================================================================================
+- Ambos ordenan automáticamente y operan en O(log n).
+- std::set<T>: Guarda SOLO valores únicos (inmutables).
+  * Si T es un struct propio, OBLIGATORIO definir operator<:
+    bool operator<(const MiStruct& otro) const {
+        return campo < otro.campo;
+    }
+- std::map<K, V>: Guarda pares Clave -> Valor (claves únicas; valores editables).
+  * Validar inserción sin sobrescribir:
+    const auto res = mapa.insert({clave, valor});
+    if (res.second) { /* se insertó */ } else { /* clave duplicada */ }
+  * Buscar por un campo que NO es la clave (usando <algorithm>):
+    auto it = std::find_if(mapa.begin(), mapa.end(),
+        [&buscado](const auto& par) { return par.second.nombre == buscado; });
+    if (it != mapa.end()) { /* encontrado: it->first (clave), it->second (valor) */ }
+
+================================================================================
+4. GRAFOS (Lista de adyacencia con std::map<int, std::vector<int>>)
+================================================================================
+TEORÍA RÁPIDA:
+- Grafo NO dirigido: Enlaces bidireccionales (u - v). Se dibuja con líneas simples.
+- Grafo DIRIGIDO: Un solo sentido (u -> v). Se dibuja con flechas.
+  * Grado de entrada: flechas que llegan al nodo.
+  * Grado de salida: flechas que salen del nodo.
+- Punto de articulación: Nodo crítico cuya eliminación divide el grafo en islas.
+- Conexo: Desde un nodo se alcanza a todos (visitados.size() == red.size()).
+
+BFS vs DFS:
+- BFS (Anchura): Usa std::queue. Avanza por capas/saltos (onda expansiva).
+  Ideal para: Camino con MENOS SALTOS entre dos nodos.
+- DFS (Profundidad): Usa RECURSIVIDAD. Se mete por una rama hasta el fondo y
+  luego retrocede (backtracking) para visitar ramas pendientes.
+  Ideal para: Verificar conectividad total, componentes conexas o ciclos.
+
+PLANTILLAS C++ (ESTILO CÁTEDRA):
+
+#include <iostream>
+#include <map>
+#include <queue>
+#include <set>
+#include <vector>
+
+// 1. Inicializar nodos (asegura que nodos aislados de grado 0 existan en el mapa)
+void inicializarNodos(std::map<int, std::vector<int>>& red, int n) {
+    for (int i = 0; i < n; i++) {
+        red[i] = {};
+    }
+}
+
+// 2. Agregar arista NO dirigida (bidireccional)
+void agregarAristaNoDirigida(std::map<int, std::vector<int>>& red, int u, int v) {
+    red[u].push_back(v);
+    red[v].push_back(u);
+}
+
+// 3. Agregar arista DIRIGIDA (u -> v)
+void agregarAristaDirigida(std::map<int, std::vector<int>>& red, int u, int v) {
+    red[u].push_back(v);
+}
+
+// 4. Mostrar lista de adyacencia, grados y nodo más crítico
+void auditarGrafo(const std::map<int, std::vector<int>>& red) {
+    int critico = -1, maxGrado = -1;
+    for (const auto& par : red) {
+        int nodo = par.first;
+        int grado = par.second.size();
+        std::cout << "Nodo " << nodo << " (Grado " << grado << "): ";
+        for (int vecino : par.second) std::cout << vecino << " ";
+        std::cout << "\n";
+        if (grado > maxGrado) {
+            maxGrado = grado;
+            critico = nodo;
+        }
+    }
+    std::cout << "Nodo critico: " << critico << " con grado " << maxGrado << "\n";
+}
+
+// 5. Recorrido BFS (Anchura) - OJO: usar red.at(actual) dentro de funciones const
+void bfs(const std::map<int, std::vector<int>>& red, int origen) {
+    std::set<int> visitados;
+    std::queue<int> cola;
+
+    visitados.insert(origen);
+    cola.push(origen);
+
+    while (!cola.empty()) {
+        int actual = cola.front();
+        cola.pop();
+        std::cout << actual << " ";
+
+        for (int vecino : red.at(actual)) {
+            if (visitados.find(vecino) == visitados.end()) {
+                visitados.insert(vecino);
+                cola.push(vecino);
+            }
+        }
+    }
+    std::cout << "\n";
+}
+
+// 6. Recorrido DFS (Profundidad - Recursivo)
+void dfs(const std::map<int, std::vector<int>>& red, int actual, std::set<int>& visitados) {
+    visitados.insert(actual);
+    std::cout << actual << " ";
+
+    for (int vecino : red.at(actual)) {
+        if (visitados.find(vecino) == visitados.end()) {
+            dfs(red, vecino, visitados);
+        }
+    }
+}
+
+// 7. Verificar si el grafo es conexo o si existe camino entre origen y destino
+bool existeCamino(const std::map<int, std::vector<int>>& red, int origen, int destino) {
+    std::set<int> visitados;
+    dfs(red, origen, visitados);
+    return visitados.find(destino) != visitados.end();
+}
+================================================================================

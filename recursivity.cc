@@ -1,37 +1,60 @@
 #include <iostream>
 using namespace std;
 
-int contarPares(int* arr, int n);
+struct Nodo
+{
+    int dato;
+    Nodo *izq;
+    Nodo *der;
+};
+
+int contarPares(int *arr, int n);
 int sumarDigitos(int n);
 bool estaOrdenado(int arr[], int n);
+void enigma(int n);
 
 // 3. Implementa busquedaBinaria aqui
 
-int main() {
+int main()
+{
     int datos[] = {2, 5, 8, 12, 16, 23, 38};
     int n = 7;
 
-    cout << "1. Pares encontrados: " << contarPares(datos, n) << endl; // Esperado: 5
+    enigma(5);
+    cout << "1. Pares encontrados: " << contarPares(datos, n) << endl;               // Esperado: 5
     cout << "2. Esta ordenado?: " << (estaOrdenado(datos, n) ? "Si" : "No") << endl; // Esperado: Si
-
 
     return 0;
 }
 
+void enigma(int n)
+{
+    if (n <= 0)
+        return;
+    enigma(n - 2);
+    cout << n << " ";
+}
+
+int contarNodos(Nodo *raiz)
+{
+    if (raiz == nullptr)
+        return 0;
+    return 1 + contarNodos(raiz->izq) + contarNodos(raiz->der);
+}
+
 bool estaOrdenado(int arr[], int n)
 {
-    if ( n<= 1)
+    if (n <= 1)
     {
         return true;
     }
 
-    if (arr[n - 2] >= arr[n - 1]) {
+    if (arr[n - 2] >= arr[n - 1])
+    {
         return false;
     }
 
     return estaOrdenado(arr, n - 1);
-    
-    
 }
 
 int contarPares(int *arr, int n)
@@ -53,12 +76,13 @@ int contarPares(int *arr, int n)
     }
 }
 
-int sumarDigitos(int n) {
+int sumarDigitos(int n)
+{
 
     if (n < 10)
     {
         return n;
     }
-    
-    return (n % 10) + sumarDigitos(n/10);
+
+    return (n % 10) + sumarDigitos(n / 10);
 }
