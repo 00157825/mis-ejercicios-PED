@@ -149,6 +149,21 @@ void liberarArbol(Nodo*& raiz) {
     raiz = nullptr;
 }
 
+--- C. REGLA PARA ELIMINAR UN NODO EN UN ABB (3 CASOS) ---
+1. Caso 1: Nodo hoja (0 hijos -> izq == nullptr && der == nullptr)
+   - Se borra directamente (delete) y el padre apunta a nullptr.
+
+2. Caso 2: Nodo con 1 solo hijo (solo tiene izq O solo tiene der)
+   - El único hijo sube a ocupar el lugar del nodo eliminado (el abuelo adopta al nieto).
+
+3. Caso 3: Nodo con 2 hijos (tiene tanto izq como der)
+   - Se reemplaza su valor por el SUCESOR IN-ORDEN:
+     * Paso 1: Das UN paso hacia la DERECHA (raiz->der).
+     * Paso 2: Bajas TODO lo que puedas hacia la IZQUIERDA (while (sucesor->izq != nullptr)).
+     * Paso 3: Copias ese valor en el nodo a eliminar y borras el nodo duplicado 
+               de abajo (que siempre tendrá 0 hijos o máximo 1 hijo derecho).
+   - Nota: Si al dar el paso a la derecha ese nodo NO tiene hijo izquierdo, ese mismo nodo derecho es el sucesor.
+
 ================================================================================
 3. CONTENEDORES STL BALANCEADOS: std::set vs std::map (Árboles Rojo-Negro)
 ================================================================================
@@ -275,3 +290,104 @@ Para insertar o modificar conexiones (mapa sin const): usa grafo[origen].push_ba
 Para leer vecinos sin modificar nada (mapa con const): 
 verifica primero con grafo.find(nodo) != grafo.end() y luego lee usando grafo.at(nodo).
 ================================================================================
+
+========================================================================
+5. TEORÍA CLAVE Y COMPLEJIDAD TEMPORAL (BIG O)
+========================================================================
+
+--- A. COMPLEJIDAD TEMPORAL ---
+* O(1) Constante: Mismos pasos sin importar el tamaño (ej. cola.front(), grafo.at(nodo).size()).
+* O(log n) Logarítmica: Descarta la mitad de los datos en cada paso (ej. buscar/insertar en ABB balanceado).
+* O(n) Lineal: Revisa los n elementos uno por uno (ej. recorridos de árbol, o ABB degenerado en lista).
+* O(V + E): Visita cada vértice (V) y cada arista (E) una vez (ej. BFS y DFS usando set<int> visitados).
+
+--- B. PREGUNTAS TEÓRICAS FRECUENTES ---
+1. Recursividad:
+   - Sin caso base alcanzable -> desbordamiento de pila (Stack Overflow).
+   - Estructura interna -> Pila de llamadas (Call Stack / LIFO).
+   - Tail recursion (de cola) -> la llamada recursiva es la última instrucción (sin operaciones pendientes al regresar).
+
+2. Árboles Binarios y ABB:
+   - Árbol Binario vs ABB -> El ABB cumple regla de orden: menores a la izquierda, mayores a la derecha.
+   - Insertar datos ya ordenados (10, 20, 30...) -> degenera en lista enlazada (pasa de O(log n) a O(n)).
+   - Nodo hoja -> izq == nullptr y der == nullptr (grado 0).
+   - Profundidad vs Altura -> Profundidad se mide desde la raíz hacia el nodo; altura es el camino más largo (en aristas) desde la raíz hasta una hoja.
+   - Eliminación de nodo con 2 hijos -> Se reemplaza por su sucesor in-orden (el menor del subárbol derecho).
+
+3. Grafos:
+   - Dirigido vs No dirigido -> En no dirigido (u, v) es bidireccional; en dirigido tiene sentido único (u -> v).
+   - Grado de entrada / salida -> Aristas que llegan vs aristas que salen (grafo.at(nodo).size()).
+   - Uso obligatorio de 'visitados' -> Evita ciclos infinitos cuando el grafo tiene ciclos.
+   - BFS vs DFS -> BFS usa Cola (FIFO), recorre por niveles y halla camino más corto sin pesos; DFS usa Pila (LIFO) o recursión y explora por ramas.
+   - Lista de adyacencia (map<int, vector<int>>) -> Ahorra memoria en grafos dispersos frente a la matriz O(V^2).
+
+
+========================================================================
+PLANTILLA MAIN POR SI ACASO
+========================================================================
+
+#include <iostream>
+#include <vector>
+#include <map>
+#include <set>
+#include <queue>
+#include <stack>
+
+using namespace std;
+
+// --- ESTRUCTURA PARA ÁRBOL BINARIO DE BÚSQUEDA (ABB) ---
+struct Nodo {
+    int dato;
+    Nodo* izq;
+    Nodo* der;
+    Nodo(int v) : dato(v), izq(nullptr), der(nullptr) {}
+};
+
+Nodo* insertar(Nodo* raiz, int valor) {
+    if (raiz == nullptr) return new Nodo(valor);
+    if (valor < raiz->dato) raiz->izq = insertar(raiz->izq, valor);
+    else if (valor > raiz->dato) raiz->der = insertar(raiz->der, valor);
+    return raiz;
+}
+
+void inOrden(Nodo* raiz) {
+    if (raiz == nullptr) return;
+    inOrden(raiz->izq);
+    cout << raiz->dato << " ";
+    inOrden(raiz->der);
+}
+
+// --- PEGA AQUÍ TUS FUNCIONES DEL PARCIAL ---
+// (Recursividad, ABB, Grafos)
+
+int main() {
+    // 1. Prueba rápida de Recursividad (Arreglos / Punteros)
+    int arr[] = {4, 7, 2, 9, 10};
+    int n = 5;
+    cout << "--- PRUEBA RECURSIVIDAD ---" << endl;
+    // cout << "Suma pares: " << sumarPares(arr, n) << endl;
+
+    // 2. Prueba rápida de ABB
+    Nodo* raiz = nullptr;
+    int valoresABB[] = {45, 20, 60, 10, 30, 50, 70, 25};
+    for (int v : valoresABB) {
+        raiz = insertar(raiz, v);
+    }
+    cout << "\n--- PRUEBA ABB ---" << endl;
+    cout << "In-orden inicial: ";
+    inOrden(raiz);
+    cout << endl;
+
+    // 3. Prueba rápida de Grafos (2 componentes: {1-2-3} y {4-5})
+    map<int, vector<int>> grafo;
+    grafo[1] = {2, 3};
+    grafo[2] = {1, 3};
+    grafo[3] = {1, 2};
+    grafo[4] = {5};
+    grafo[5] = {4};
+
+    cout << "\n--- PRUEBA GRAFOS ---" << endl;
+    // cout << "Componentes: " << contarComponentes(grafo) << endl;
+
+    return 0;
+}

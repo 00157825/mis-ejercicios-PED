@@ -252,6 +252,40 @@ bool esConexo(const map<int, vector<int>>& grafo) {
     return visitados.size() == grafo.size();
 }
 
+int contarComponentes(const map<int, vector<int>>& grafo) {
+    set<int> visitados;
+    int componentes = 0;
+
+    // Recorremos cada nodo registrado en el grafo
+    for (const auto& par : grafo) {
+        int nodoInicio = par.first;
+
+        // Si este nodo aún no ha sido visitado, encontramos una nueva isla/componente
+        if (visitados.find(nodoInicio) == visitados.end()) {
+            componentes++;
+
+            // Hacemos BFS desde nodoInicio para marcar toda su componente
+            queue<int> cola;
+            visitados.insert(nodoInicio);
+            cola.push(nodoInicio);
+
+            while (!cola.empty()) {
+                int actual = cola.front();
+                cola.pop();
+
+                for (int vecino : grafo.at(actual)) {
+                    if (visitados.find(vecino) == visitados.end()) {
+                        visitados.insert(vecino);
+                        cola.push(vecino);
+                    }
+                }
+            }
+        }
+    }
+
+    return componentes;
+}
+
 int main()
 {
     // Prueba 1: Recursividad
