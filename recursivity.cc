@@ -12,6 +12,7 @@ int contarPares(int *arr, int n);
 int sumarDigitos(int n);
 bool estaOrdenado(int arr[], int n);
 void enigma(int n);
+int contarDigitosPares(int n);
 
 // 3. Implementa busquedaBinaria aqui
 
@@ -85,4 +86,28 @@ int sumarDigitos(int n)
     }
 
     return (n % 10) + sumarDigitos(n / 10);
+}
+
+int contarDigitosPares(int n)
+{
+    if (n < 10)
+    {
+        if (n % 2 == 0)
+        {
+            return 1;
+        }
+
+        else
+            return 0;
+    }
+
+    int ultimo = n % 10;
+    if (ultimo % 2 == 0)
+    {
+        return 1 + contarDigitosPares(n / 10);
+    }
+    else
+    {
+        return 0 + contarDigitosPares(n / 10);
+    }
 }

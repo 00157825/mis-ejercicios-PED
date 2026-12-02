@@ -269,4 +269,9 @@ bool existeCamino(const std::map<int, std::vector<int>>& red, int origen, int de
     dfs(red, origen, visitados);
     return visitados.find(destino) != visitados.end();
 }
+
+Para insertar o modificar conexiones (mapa sin const): usa grafo[origen].push_back(destino);
+
+Para leer vecinos sin modificar nada (mapa con const): 
+verifica primero con grafo.find(nodo) != grafo.end() y luego lee usando grafo.at(nodo).
 ================================================================================
